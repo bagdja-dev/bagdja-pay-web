@@ -116,6 +116,7 @@
     "withdraw": {
       "title": "Tarik Dana",
       "subtitle": "Penarikan dari dompet pribadi Anda untuk {app}",
+      "organizationSubtitle": "Penarikan dari dompet organisasi untuk {app}",
       "availableBalance": "Saldo tersedia",
       "stepAccount": "Rekening tujuan",
       "stepAmount": "Nominal",

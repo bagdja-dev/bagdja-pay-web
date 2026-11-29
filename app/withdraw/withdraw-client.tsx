@@ -34,6 +34,7 @@ type SessionInfo = {
   status: SessionStatus;
   appId: string;
   appName: string;
+  ownerType: 'personal' | 'organization';
   currency: string;
   returnHost: string;
   availableBalance: number;
@@ -172,10 +173,8 @@ function WithdrawClientContent() {
       const query = new URLSearchParams({
         payoutAccountId: accountId,
         amount: String(amount),
-        currency: info.currency,
-        appId: info.appId,
       });
-      payFetch<Channel[]>(`/api/withdraw/channels?${query.toString()}`)
+      payFetch<Channel[]>(`${api}/channels?${query.toString()}`)
         .then((list) => {
           if (cancelled) return;
           setChannels(list);
@@ -190,7 +189,7 @@ function WithdrawClientContent() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [accountId, amount, amountValid, handleError, info]);
+  }, [accountId, amount, amountValid, api, handleError, info]);
 
   const selectedAccount = accounts?.find((account) => account.id === accountId) ?? null;
   const selectedChannel = channels?.find((channel) => channel.id === channelId) ?? null;
@@ -316,7 +315,7 @@ function WithdrawClientContent() {
         </>
       ) : (
         <>
-          <Muted>{format(w.subtitle, { app })}</Muted>
+          <Muted>{format(info.ownerType === 'organization' ? w.organizationSubtitle : w.subtitle, { app })}</Muted>
           <Panel style={{ gap: '0.25rem' }}>
             <span style={{ fontSize: '0.75rem', fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               {w.availableBalance}

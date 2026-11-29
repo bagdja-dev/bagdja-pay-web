@@ -116,6 +116,7 @@
     "withdraw": {
       "title": "提现",
       "subtitle": "从您的个人钱包提现（{app}）",
+      "organizationSubtitle": "从 {app} 的组织钱包提现",
       "availableBalance": "可用余额",
       "stepAccount": "收款账户",
       "stepAmount": "金额",

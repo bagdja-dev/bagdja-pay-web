@@ -116,6 +116,7 @@
     "withdraw": {
       "title": "Retirar fondos",
       "subtitle": "Retiro de tu monedero personal para {app}",
+      "organizationSubtitle": "Retiro de la cartera de la organización para {app}",
       "availableBalance": "Saldo disponible",
       "stepAccount": "Destino",
       "stepAmount": "Importe",
