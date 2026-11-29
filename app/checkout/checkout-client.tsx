@@ -89,10 +89,21 @@ function getMethodLabel(method: PaymentMethodDto): string {
   return method.method.replaceAll('_', ' ').toUpperCase();
 }
 
+/**
+ * Alias provider wallet Bagdja — harus sama dengan PaymentProviderFactory di
+ * payment-service (`internal` & `internal-wallet`). Metode wallet WAJIB lewat
+ * alur pilih wallet + PIN, apa pun alias yang dikonfigurasi di
+ * payment_method_fees.
+ */
+function isInternalWalletProvider(provider: string | null | undefined): boolean {
+  const normalized = provider?.trim().toLowerCase();
+  return normalized === 'internal-wallet' || normalized === 'internal';
+}
+
 function getProviderLabel(provider: string): string {
   if (provider === 'duitku') return 'Duitku';
   if (provider === 'midtrans') return 'Midtrans';
-  if (provider === 'internal-wallet') return 'Bagdja Wallet';
+  if (isInternalWalletProvider(provider)) return 'Bagdja Wallet';
   return provider.replaceAll('_', ' ');
 }
 
@@ -411,7 +422,7 @@ function CheckoutClientContent() {
       return;
     }
 
-    if (selectedMethod.provider === 'internal-wallet') {
+    if (isInternalWalletProvider(selectedMethod.provider)) {
       setInternalLoading(true);
       setInternalError(null);
       setAuthRequired(false);
