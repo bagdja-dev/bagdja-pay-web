@@ -116,6 +116,7 @@
     "withdraw": {
       "title": "سحب الأموال",
       "subtitle": "السحب من محفظتك الشخصية لصالح {app}",
+      "organizationSubtitle": "السحب من محفظة المؤسسة لصالح {app}",
       "availableBalance": "الرصيد المتاح",
       "stepAccount": "الحساب المستلم",
       "stepAmount": "المبلغ",

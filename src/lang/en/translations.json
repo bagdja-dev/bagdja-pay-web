@@ -116,6 +116,7 @@
     "withdraw": {
       "title": "Withdraw",
       "subtitle": "Withdraw from your personal wallet for {app}",
+      "organizationSubtitle": "Withdraw from your organization wallet for {app}",
       "availableBalance": "Available balance",
       "stepAccount": "Destination",
       "stepAmount": "Amount",
