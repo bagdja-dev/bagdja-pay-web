@@ -212,7 +212,12 @@
         "WITHDRAWAL_SETTLED": "Penarikan selesai",
         "WITHDRAWAL_RELEASE": "Penarikan dibatalkan",
         "WITHDRAWAL_FEE": "Biaya penarikan"
-      }
+      },
+      "tabAvailable": "Tersedia",
+      "tabHeld": "Tertahan",
+      "tabWithdrawing": "Ditarik",
+      "availableHint": "Bisa dipakai untuk membayar atau ditarik ke rekening.",
+      "withdrawingHint": "Dana yang sedang diproses ke rekening bank kamu."
     }
   }
 }

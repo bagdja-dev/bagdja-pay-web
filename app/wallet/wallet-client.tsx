@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState, type UIEvent } from 'react';
 import { getLanguageFromUrl, getTranslations } from '../../src/lib/translations';
 import {
   adoptLoginToken,
@@ -42,6 +42,7 @@ type TransactionPage = {
 };
 
 type ReturnTarget = { url: string; label: string };
+type BalanceTab = 'available' | 'held' | 'withdrawing';
 
 const PAGE_SIZE = 20;
 const MIN_TOPUP = 10_000;
@@ -84,6 +85,7 @@ function WalletClientContent() {
   const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
   const [meta, setMeta] = useState<TransactionPage['meta'] | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [balanceTab, setBalanceTab] = useState<BalanceTab>('available');
   const [topupOpen, setTopupOpen] = useState(false);
   const [topupDigits, setTopupDigits] = useState('');
   const [busy, setBusy] = useState<'topup' | 'withdraw' | null>(null);
@@ -148,7 +150,7 @@ function WalletClientContent() {
   }, [searchParams, common.backToApp]);
 
   const loadMore = async () => {
-    if (!meta || meta.currentPage >= meta.totalPages) return;
+    if (loadingMore || !meta || meta.currentPage >= meta.totalPages) return;
     setLoadingMore(true);
     try {
       const page = await payFetch<TransactionPage>(
@@ -206,6 +208,19 @@ function WalletClientContent() {
   const held = wallet ? Number(wallet.held_balance) : 0;
   const withdrawing = wallet ? Number(wallet.withdrawal_held_balance ?? 0) : 0;
   const typeLabels = t.types as Record<string, string>;
+  const balanceTabs: Array<{ key: BalanceTab; label: string; amount: number; hint: string }> = [
+    { key: 'available', label: t.tabAvailable, amount: wallet ? Number(wallet.balance) : 0, hint: t.availableHint },
+    { key: 'held', label: t.tabHeld, amount: held, hint: t.heldHint },
+    { key: 'withdrawing', label: t.tabWithdrawing, amount: withdrawing, hint: t.withdrawingHint },
+  ];
+  const activeBalance = balanceTabs.find((tab) => tab.key === balanceTab) ?? balanceTabs[0];
+  const activeTitle = { available: t.balance, held: t.held, withdrawing: t.withdrawing }[activeBalance.key];
+
+  // Muat halaman berikutnya otomatis saat daftar riwayat di-scroll mendekati bawah.
+  const onHistoryScroll = (event: UIEvent<HTMLDivElement>) => {
+    const el = event.currentTarget;
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 120) void loadMore();
+  };
 
   return (
     <PayShell title={t.title} maxWidth={560}>
@@ -224,18 +239,61 @@ function WalletClientContent() {
       ) : (
         <>
           <Panel>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              {t.balance}
-            </span>
-            <span style={{ fontSize: '2rem', fontWeight: 700, color: colors.text, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
-              {money(wallet?.balance ?? 0)}
-            </span>
-            {(held > 0 || withdrawing > 0) && (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem 1rem', fontSize: '0.8rem', color: colors.muted }}>
-                {held > 0 && <span title={t.heldHint}>{t.held}: {money(held)}</span>}
-                {withdrawing > 0 && <span>{t.withdrawing}: {money(withdrawing)}</span>}
-              </div>
-            )}
+            <div
+              role="tablist"
+              aria-label={t.balance}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, 1fr)',
+                gap: 4,
+                padding: 4,
+                borderRadius: 10,
+                backgroundColor: colors.field,
+              }}
+            >
+              {balanceTabs.map((tab) => {
+                const active = tab.key === activeBalance.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setBalanceTab(tab.key)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 6,
+                      padding: '0.45rem 0.5rem',
+                      border: 'none',
+                      borderRadius: 7,
+                      backgroundColor: active ? colors.panel : 'transparent',
+                      boxShadow: active ? `inset 0 0 0 1px ${colors.border}` : 'none',
+                      color: active ? colors.text : colors.muted,
+                      fontSize: '0.8rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {tab.label}
+                    {tab.key !== 'available' && tab.amount > 0 && (
+                      <span aria-hidden style={{ width: 6, height: 6, borderRadius: 999, backgroundColor: colors.accent }} />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <div role="tabpanel" style={{ display: 'grid', gap: '0.35rem', marginTop: '0.5rem' }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: colors.muted, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                {activeTitle}
+              </span>
+              <span style={{ fontSize: '2rem', fontWeight: 700, color: colors.text, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>
+                {money(activeBalance.amount)}
+              </span>
+              <span style={{ fontSize: '0.8rem', color: colors.muted }}>{activeBalance.hint}</span>
+            </div>
             {!wallet && <Muted>{t.noWallet}</Muted>}
           </Panel>
 
@@ -306,6 +364,18 @@ function WalletClientContent() {
           {transactions.length === 0 ? (
             <Muted>{t.historyEmpty}</Muted>
           ) : (
+            <div
+              onScroll={onHistoryScroll}
+              style={{
+                maxHeight: 'min(60vh, 480px)',
+                overflowY: 'auto',
+                overscrollBehavior: 'contain',
+                paddingRight: 6,
+                marginRight: -6,
+                borderTop: `1px solid ${colors.border}`,
+                borderBottom: `1px solid ${colors.border}`,
+              }}
+            >
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid' }}>
               {transactions.map((transaction) => {
                 const amount = displayAmount(transaction);
@@ -347,12 +417,14 @@ function WalletClientContent() {
                 );
               })}
             </ul>
-          )}
-
-          {meta && meta.currentPage < meta.totalPages && (
-            <Button variant="secondary" disabled={loadingMore} onClick={() => void loadMore()}>
-              {loadingMore ? common.loading : t.loadMore}
-            </Button>
+              {meta && meta.currentPage < meta.totalPages && (
+                <div style={{ padding: '0.75rem 0' }}>
+                  <Button variant="secondary" disabled={loadingMore} onClick={() => void loadMore()}>
+                    {loadingMore ? common.loading : t.loadMore}
+                  </Button>
+                </div>
+              )}
+            </div>
           )}
 
           <Muted>{t.allApps}</Muted>

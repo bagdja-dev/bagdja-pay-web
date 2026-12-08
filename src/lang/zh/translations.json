@@ -212,7 +212,12 @@
         "WITHDRAWAL_SETTLED": "提现完成",
         "WITHDRAWAL_RELEASE": "提现已取消",
         "WITHDRAWAL_FEE": "提现手续费"
-      }
+      },
+      "tabAvailable": "可用",
+      "tabHeld": "冻结",
+      "tabWithdrawing": "提现中",
+      "availableHint": "可用于支付或提现到银行账户。",
+      "withdrawingHint": "正在转入你银行账户的资金。"
     }
   }
 }
