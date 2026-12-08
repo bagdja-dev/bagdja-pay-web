@@ -23,11 +23,18 @@ export function PayShell({
   title,
   children,
   maxWidth = 440,
+  fitViewport = false,
 }: {
   title: string;
   children: ReactNode;
   /** Lebar kartu; halaman dengan daftar (mis. /wallet) memakai lebih lebar. */
   maxWidth?: number;
+  /**
+   * Kartu dibatasi setinggi layar dan anak disusun flex-kolom, supaya satu
+   * anak (beri `flex: 1` + `minHeight`) bisa mengisi sisa ruang dan scroll
+   * sendiri tanpa kartu terpotong layar (dipakai daftar riwayat /wallet).
+   */
+  fitViewport?: boolean;
 }) {
   return (
     <main
@@ -54,8 +61,10 @@ export function PayShell({
             padding: '1.25rem',
             boxShadow: '0 20px 48px rgba(0,0,0,0.24)',
             border: '1px solid rgba(224, 226, 229, 0.08)',
-            display: 'grid',
+            display: fitViewport ? 'flex' : 'grid',
+            flexDirection: 'column',
             gap: '1rem',
+            ...(fitViewport ? { maxHeight: 'calc(100dvh - 1.5rem)', overflowY: 'auto' as const } : {}),
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>

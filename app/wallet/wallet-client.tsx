@@ -223,7 +223,7 @@ function WalletClientContent() {
   };
 
   return (
-    <PayShell title={t.title} maxWidth={560}>
+    <PayShell title={t.title} maxWidth={560} fitViewport>
       {topupStatus === 'success' && <Notice tone="success">{t.topupSuccess}</Notice>}
       {topupStatus === 'failure' && <Notice tone="error">{t.topupFailure}</Notice>}
       {withdrawalStatus === 'complete' && <Notice tone="success">{t.withdrawalComplete}</Notice>}
@@ -367,8 +367,12 @@ function WalletClientContent() {
             <div
               onScroll={onHistoryScroll}
               style={{
-                maxHeight: 'min(60vh, 480px)',
+                // Mengisi sisa tinggi kartu (PayShell fitViewport); min 160px di layar pendek.
+                flex: '1 1 auto',
+                minHeight: 160,
                 overflowY: 'auto',
+                scrollbarWidth: 'thin',
+                scrollbarColor: `${colors.border} transparent`,
                 overscrollBehavior: 'contain',
                 paddingRight: 6,
                 marginRight: -6,
