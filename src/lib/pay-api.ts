@@ -96,7 +96,7 @@ export function localeOf(lang: string): string {
  */
 export function redirectToLogin(): void {
   const loginUrl = process.env.NEXT_PUBLIC_LOGIN_URL?.replace(/\/$/, '') || 'http://localhost:4003';
-  window.location.href = `${loginUrl}/login?redirect_url=${encodeURIComponent(window.location.href)}`;
+  window.location.href = `${loginUrl}/?redirect_url=${encodeURIComponent(window.location.href)}`;
 }
 
 /**
