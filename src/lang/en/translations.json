@@ -212,7 +212,12 @@
         "WITHDRAWAL_SETTLED": "Withdrawal completed",
         "WITHDRAWAL_RELEASE": "Withdrawal cancelled",
         "WITHDRAWAL_FEE": "Withdrawal fee"
-      }
+      },
+      "tabAvailable": "Available",
+      "tabHeld": "Held",
+      "tabWithdrawing": "Withdrawing",
+      "availableHint": "Can be used for payments or withdrawn to your bank account.",
+      "withdrawingHint": "Funds being transferred to your bank account."
     }
   }
 }

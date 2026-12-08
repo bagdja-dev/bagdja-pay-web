@@ -212,7 +212,12 @@
         "WITHDRAWAL_SETTLED": "Retiro completado",
         "WITHDRAWAL_RELEASE": "Retiro cancelado",
         "WITHDRAWAL_FEE": "Comisión de retiro"
-      }
+      },
+      "tabAvailable": "Disponible",
+      "tabHeld": "Retenido",
+      "tabWithdrawing": "En retiro",
+      "availableHint": "Se puede usar para pagos o retirar a tu cuenta bancaria.",
+      "withdrawingHint": "Fondos en proceso de transferencia a tu cuenta bancaria."
     }
   }
 }

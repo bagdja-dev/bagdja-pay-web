@@ -212,7 +212,12 @@
         "WITHDRAWAL_SETTLED": "اكتمل السحب",
         "WITHDRAWAL_RELEASE": "أُلغي السحب",
         "WITHDRAWAL_FEE": "رسوم السحب"
-      }
+      },
+      "tabAvailable": "متاح",
+      "tabHeld": "محتجز",
+      "tabWithdrawing": "قيد السحب",
+      "availableHint": "يمكن استخدامه للدفع أو سحبه إلى حسابك البنكي.",
+      "withdrawingHint": "أموال قيد التحويل إلى حسابك البنكي."
     }
   }
 }
