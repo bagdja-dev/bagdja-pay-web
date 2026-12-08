@@ -19,7 +19,16 @@ export const colors = {
   success: '#4caf50',
 };
 
-export function PayShell({ title, children }: { title: string; children: ReactNode }) {
+export function PayShell({
+  title,
+  children,
+  maxWidth = 440,
+}: {
+  title: string;
+  children: ReactNode;
+  /** Lebar kartu; halaman dengan daftar (mis. /wallet) memakai lebih lebar. */
+  maxWidth?: number;
+}) {
   return (
     <main
       style={{
@@ -37,7 +46,7 @@ export function PayShell({ title, children }: { title: string; children: ReactNo
         backgroundRepeat: 'no-repeat',
       }}
     >
-      <div style={{ maxWidth: 440, width: '100%' }}>
+      <div style={{ maxWidth, width: '100%' }}>
         <div
           style={{
             backgroundColor: colors.card,
