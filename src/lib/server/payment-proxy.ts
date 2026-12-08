@@ -27,6 +27,18 @@ export function rejectCrossOrigin(request: NextRequest): NextResponse | null {
   return NextResponse.json({ message: 'Cross-origin request rejected' }, { status: 403 });
 }
 
+/**
+ * Origin pay-web sebagaimana dilihat browser (di belakang reverse proxy
+ * pakai `x-forwarded-*`). Dipakai untuk URL kembali top-up & penarikan,
+ * yang divalidasi payment-service terhadap redirect URI app terdaftar.
+ */
+export function requestOrigin(request: NextRequest): string {
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || request.nextUrl.host;
+  const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const proto = forwardedProto || request.nextUrl.protocol.replace(/:$/, '');
+  return `${proto}://${host}`;
+}
+
 export function getPaymentApiUrl(): string | null {
   const url = process.env.PAYMENT_API_URL || process.env.NEXT_PUBLIC_PAYMENT_API_URL;
   return url ? url.replace(/\/$/, '') : null;
